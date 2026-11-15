@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demokratimästaren</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body{
+  font-family:Arial, sans-serif;
+  background:linear-gradient(135deg,#4facfe,#00f2fe);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:15px;
+}
+
+.container{
+  background:white;
+  width:100%;
+  max-width:700px;
+  padding:20px;
+  border-radius:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+h1{
+  text-align:center;
+  color:#1e3a8a;
+  margin-bottom:10px;
+}
+
+.subtitle{
+  text-align:center;
+  color:#555;
+  margin-bottom:15px;
+}
+
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:15px;
+  font-weight:bold;
+}
+
+.progress{
+  width:100%;
+  height:18px;
+  background:#ddd;
+  border-radius:999px;
+  overflow:hidden;
+  margin-bottom:20px;
+}
+
+.progress-bar{
+  height:100%;
+  width:0%;
+  background:#22c55e;
+  transition:0.4s;
+}
+
+.question{
+  font-size:1.3rem;
+  font-weight:bold;
+  margin-bottom:20px;
+  text-align:center;
+  line-height:1.4;
+}
+
+.answers{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.answer-btn{
+  min-height:65px;
+  font-size:1rem;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  background:#e5e7eb;
+  cursor:pointer;
+  transition:0.2s;
+}
+
+.answer-btn:hover{
+  background:#cbd5e1;
+}
+
+.answer-btn:disabled{
+  opacity:0.8;
+}
+
+.feedback{
+  margin-top:20px;
+  padding:15px;
+  border-radius:12px;
+  display:none;
+  font-size:1rem;
+  line-height:1.5;
+}
+
+.correct{
+  background:#dcfce7;
+  color:#166534;
+}
+
+.wrong{
+  background:#fee2e2;
+  color:#991b1b;
+}
+
+.next-btn{
+  width:100%;
+  margin-top:15px;
+  padding:15px;
+  border:none;
+  border-radius:12px;
+  background:#2563eb;
+  color:white;
+  font-size:1rem;
+  font-weight:bold;
+  cursor:pointer;
+  display:none;
+}
+
+.next-btn:hover{
+  background:#1d4ed8;
+}
+
+.read-btn{
+  width:100%;
+  margin-bottom:15px;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  background:#7c3aed;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.result{
+  text-align:center;
+  display:none;
+}
+
+.result h2{
+  margin-bottom:15px;
+}
+
+.medal{
+  font-size:4rem;
+  margin:15px;
+}
+
+.play-again{
+  margin-top:20px;
+  width:100%;
+  padding:15px;
+  border:none;
+  border-radius:12px;
+  background:#10b981;
+  color:white;
+  font-size:1rem;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+@media(max-width:600px){
+
+  .question{
+    font-size:1.15rem;
+  }
+
+  .answer-btn{
+    font-size:1rem;
+    min-height:70px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <h1>🏆 Demokratimästaren</h1>
+  <div class="subtitle">Träna inför provet och samla poäng!</div>
+
+  <div class="topbar">
+    <div>⭐ Poäng: <span id="score">0</span></div>
+    <div>Fråga <span id="current">1</span>/17</div>
+  </div>
+
+  <div class="progress">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div id="quizArea">
+
+    <button class="read-btn" onclick="readQuestion()">
+      🔊 Läs upp frågan
+    </button>
+
+    <div class="question" id="question"></div>
+
+    <div class="answers" id="answers"></div>
+
+    <div id="feedback" class="feedback"></div>
+
+    <button id="nextBtn" class="next-btn">
+      Nästa fråga ➜
+    </button>
+
+  </div>
+
+  <div id="result" class="result">
+    <div class="medal" id="medal"></div>
+
+    <h2 id="resultTitle"></h2>
+    <p id="resultText"></p>
+
+    <button class="play-again" onclick="restartQuiz()">
+      🔄 Spela igen
+    </button>
+  </div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+question:"Vad betyder demokrati?",
+answers:[
+"Folket bestämmer genom fria val",
+"En person bestämmer allt",
+"Militären styr"
+],
+correct:0,
+explanation:"Demokrati betyder att folket får vara med och bestämma genom fria val."
+},
+
+{
+question:"Vad är en diktatur?",
+answers:[
+"Folket röstar fritt",
+"En person eller grupp styr utan fria val",
+"Alla bestämmer tillsammans"
+],
+correct:1,
+explanation:"I en diktatur finns inga fria val."
+},
+
+{
+question:"Vad är representativ demokrati?",
+answers:[
+"Folket fattar alla beslut själva",
+"Politiker väljs för att fatta beslut åt folket",
+"Kungen bestämmer"
+],
+correct:1,
+explanation:"Vi väljer politiker som fattar beslut för oss."
+},
+
+{
+question:"Vad betyder majoritet?",
+answers:[
+"Mer än hälften av rösterna",
+"Minst antal röster",
+"Alla måste vara överens"
+],
+correct:0,
+explanation:"Majoritet betyder fler än 50 % av rösterna."
+},
+
+{
+question:"Vad är en monarki?",
+answers:[
+"Ett land med kung eller drottning",
+"Ett land med president",
+"Ett land utan statschef"
+],
+correct:0,
+explanation:"Sverige är en monarki."
+},
+
+{
+question:"Vad är en republik?",
+answers:[
+"Land med kung",
+"Land med vald president",
+"Land utan regering"
+],
+correct:1,
+explanation:"I en republik är presidenten statschef."
+},
+
+{
+question:"Hur många ledamöter sitter i riksdagen?",
+answers:[
+"100",
+"349",
+"500"
+],
+correct:1,
+explanation:"Riksdagen har 349 ledamöter."
+},
+
+{
+question:"Vad är ett mandat?",
+answers:[
+"En lag",
+"En plats i riksdagen eller kommunfullmäktige",
+"Ett parti"
+],
+correct:1,
+explanation:"Mandat betyder plats eller säte."
+},
+
+{
+question:"Vad gör riksdagen?",
+answers:[
+"Stiftar lagar och beslutar om budgeten",
+"Driver sjukhus",
+"Driver skolor"
+],
+correct:0,
+explanation:"Riksdagen stiftar lagar och beslutar om statens budget."
+},
+
+{
+question:"Vad gör regeringen?",
+answers:[
+"Styr landet och verkställer beslut",
+"Röstar i kommuner",
+"Driver sjukhus"
+],
+correct:0,
+explanation:"Regeringen styr landet."
+},
+
+{
+question:"Vem leder regeringen?",
+answers:[
+"Kungen",
+"Statsministern",
+"Talmannen"
+],
+correct:1,
+explanation:"Statsministern leder regeringens arbete."
+},
+
+{
+question:"Vad är ett statsråd (minister)?",
+answers:[
+"En ledamot i riksdagen",
+"En medlem av regeringen",
+"En domare"
+],
+correct:1,
+explanation:"Ministrar ansvarar för olika områden."
+},
+
+{
+question:"Vad är en valrörelse?",
+answers:[
+"Tiden före valet",
+"Tiden efter valet",
+"När riksdagen röstar"
+],
+correct:0,
+explanation:"Partierna försöker få röster innan valet."
+},
+
+{
+question:"Vad är valsedlar?",
+answers:[
+"Papperslappar man röstar med",
+"Lagar",
+"Röstlokaler"
+],
+correct:0,
+explanation:"Man använder valsedlar när man röstar."
+},
+
+{
+question:"Vad ansvarar kommunerna för?",
+answers:[
+"Förskola, skola och äldreomsorg",
+"Försvaret",
+"EU"
+],
+correct:0,
+explanation:"Kommunerna ansvarar för många lokala tjänster."
+},
+
+{
+question:"Vad ansvarar regionerna för?",
+answers:[
+"Skolor",
+"Sjukhus, vårdcentraler och kollektivtrafik",
+"Riksdagen"
+],
+correct:1,
+explanation:"Regionerna ansvarar bland annat för sjukvården."
+},
+
+{
+question:"Vad är EU?",
+answers:[
+"Ett politiskt parti",
+"Ett samarbete mellan 27 europeiska länder",
+"Sveriges regering"
+],
+correct:1,
+explanation:"EU är ett samarbete mellan europeiska länder."
+}
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+const questionEl = document.getElementById("question");
+const answersEl = document.getElementById("answers");
+const feedbackEl = document.getElementById("feedback");
+const nextBtn = document.getElementById("nextBtn");
+
+function loadQuestion(){
+
+  const q = questions[currentQuestion];
+
+  document.getElementById("current").textContent = currentQuestion + 1;
+
+  const progress =
+    ((currentQuestion) / questions.length) * 100;
+
+  document.getElementById("progressBar").style.width =
+    progress + "%";
+
+  questionEl.textContent = q.question;
+  answersEl.innerHTML = "";
+
+  feedbackEl.style.display = "none";
+  nextBtn.style.display = "none";
+
+  q.answers.forEach((answer,index)=>{
+
+    const btn = document.createElement("button");
+
+    btn.className="answer-btn";
+    btn.textContent=answer;
+
+    btn.onclick=()=>checkAnswer(index);
+
+    answersEl.appendChild(btn);
+  });
+
+}
+
+function checkAnswer(selected){
+
+  const q = questions[currentQuestion];
+
+  const buttons =
+    document.querySelectorAll(".answer-btn");
+
+  buttons.forEach(btn=>btn.disabled=true);
+
+  feedbackEl.style.display="block";
+
+  if(selected===q.correct){
+
+      score++;
+      document.getElementById("score").textContent=score;
+
+      feedbackEl.className="feedback correct";
+      feedbackEl.innerHTML=
+      "✅ Rätt!<br><br>" +
+      q.explanation;
+
+  }else{
+
+      feedbackEl.className="feedback wrong";
+      feedbackEl.innerHTML=
+      "❌ Fel.<br><br><b>Rätt svar:</b> " +
+      q.answers[q.correct] +
+      "<br><br>" +
+      q.explanation;
+  }
+
+  nextBtn.style.display="block";
+
+}
+
+nextBtn.onclick=()=>{
+
+  currentQuestion++;
+
+  if(currentQuestion < questions.length){
+       loadQuestion();
+  }else{
+       showResult();
+  }
+
+};
+
+function showResult(){
+
+ document.getElementById("quizArea").style.display="none";
+ document.getElementById("result").style.display="block";
+
+ document.getElementById("progressBar").style.width="100%";
+
+ let medal = "🥉";
+ let title = "Bra kämpat!";
+
+ if(score >= 17){
+   medal = "🏆";
+   title = "Perfekt!";
+ }
+ else if(score >= 15){
+   medal = "🥇";
+   title = "Fantastiskt!";
+ }
+ else if(score >= 12){
+   medal = "🥈";
+   title = "Jättebra!";
+ }
+
+ document.getElementById("medal").textContent=medal;
+ document.getElementById("resultTitle").textContent=title;
+ document.getElementById("resultText").innerHTML=
+   "Du fick <b>" + score + " av 17 poäng</b> ⭐";
+}
+
+function restartQuiz(){
+
+ currentQuestion = 0;
+ score = 0;
+
+ document.getElementById("score").textContent = 0;
+
+ document.getElementById("result").style.display="none";
+ document.getElementById("quizArea").style.display="block";
+
+ loadQuestion();
+}
+
+function readQuestion(){
+
+ const text =
+ questions[currentQuestion].question;
+
+ const speech =
+ new SpeechSynthesisUtterance(text);
+
+ speech.lang = "sv-SE";
+ speech.rate = 0.9;
+
+ speechSynthesis.cancel();
+ speechSynthesis.speak(speech);
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
